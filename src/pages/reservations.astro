@@ -1,0 +1,153 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Earliest reservation: tomorrow. Latest: 3 months out.
+const today = new Date();
+today.setDate(today.getDate() + 1);
+const minDate = today.toISOString().split('T')[0];
+const max = new Date();
+max.setMonth(max.getMonth() + 3);
+const maxDate = max.toISOString().split('T')[0];
+
+const timeSlots: string[] = [];
+for (let h = 12; h <= 22; h++) {
+  for (const m of [0, 30]) {
+    if (h === 22 && m === 30) continue;
+    timeSlots.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+  }
+}
+---
+<Layout
+  title="Reservations — Orrizo · Modern Italian · Shoreditch"
+  description="Reserve a table at Orrizo. Shoreditch, London. 14 tables, most evenings fill by Wednesday."
+>
+  <section class="mx-auto max-w-6xl px-6 md:px-10 pt-16 md:pt-24 pb-16">
+    <p class="eyebrow">Prenotazione</p>
+    <h1 class="mt-6 font-display text-6xl md:text-8xl leading-[0.95] tracking-[-0.03em]">
+      Book a<br/><em class="text-[color:var(--color-terracotta)] font-normal">table</em>.
+    </h1>
+    <p class="mt-8 max-w-xl text-lg leading-relaxed text-[color:var(--color-charcoal-soft)]">
+      14 tables. Tell us when, how many, and anything we should know. We'll confirm by email within a few hours.
+    </p>
+  </section>
+
+  <div class="rule mx-auto max-w-6xl"></div>
+
+  <section class="mx-auto max-w-6xl px-6 md:px-10 py-16 md:py-24 grid md:grid-cols-12 gap-12">
+    <aside class="md:col-span-4">
+      <p class="eyebrow">Good to know</p>
+      <ul class="mt-6 space-y-5 text-[color:var(--color-charcoal-soft)]">
+        <li class="flex gap-3"><span class="text-[color:var(--color-terracotta)]">—</span><span>Tables are held 15 minutes past your time. Please call if you're running late.</span></li>
+        <li class="flex gap-3"><span class="text-[color:var(--color-terracotta)]">—</span><span>Parties of 7+ are best served by calling us directly on +44 20 7946 0027.</span></li>
+        <li class="flex gap-3"><span class="text-[color:var(--color-terracotta)]">—</span><span>Birthdays, anniversaries, first dates — tell us. We do candles.</span></li>
+        <li class="flex gap-3"><span class="text-[color:var(--color-terracotta)]">—</span><span>Full kitchen open until last order. Bar stays open an hour later.</span></li>
+      </ul>
+
+      <div class="mt-12">
+        <p class="eyebrow">Hours</p>
+        <p class="mt-4 leading-relaxed text-[color:var(--color-charcoal-soft)]">
+          Tue–Thu · 17:30–22:30<br/>
+          Fri–Sat · 12:00–23:00<br/>
+          Sun · 12:00–21:00<br/>
+          Mon · closed
+        </p>
+      </div>
+    </aside>
+
+    <div class="md:col-span-8">
+      <div id="reservation-success" class="hidden bg-[color:var(--color-olive)]/10 border border-[color:var(--color-olive)]/30 p-8 mb-8">
+        <p class="eyebrow text-[color:var(--color-olive-dark)]">Reservation received</p>
+        <h3 class="mt-2 font-display text-3xl">Grazie — we've got you.</h3>
+        <p class="mt-3 text-[color:var(--color-charcoal-soft)]">Check your inbox for a confirmation. Our host will be in touch shortly if we need to adjust anything.</p>
+      </div>
+
+      <div id="reservation-error" class="hidden bg-[color:var(--color-terracotta)]/10 border border-[color:var(--color-terracotta)]/30 p-6 mb-8">
+        <p class="font-medium text-[color:var(--color-terracotta-dark)]">Something went wrong.</p>
+        <p class="text-sm text-[color:var(--color-charcoal-soft)] mt-1" id="reservation-error-msg">Please try again, or call us on +44 20 7946 0027.</p>
+      </div>
+
+      <form id="reservation-form" class="space-y-10">
+        <div class="grid md:grid-cols-2 gap-x-10 gap-y-8">
+          <div>
+            <label for="guest_name" class="label">Your name</label>
+            <input required id="guest_name" name="guest_name" type="text" class="input" placeholder="Maria Russo" />
+          </div>
+          <div>
+            <label for="guest_email" class="label">Email</label>
+            <input required id="guest_email" name="guest_email" type="email" class="input" placeholder="maria@example.com" />
+          </div>
+          <div>
+            <label for="guest_phone" class="label">Phone (optional)</label>
+            <input id="guest_phone" name="guest_phone" type="tel" class="input" placeholder="+44 7700 900123" />
+          </div>
+          <div>
+            <label for="party_size" class="label">Party size</label>
+            <select required id="party_size" name="party_size" class="select">
+              {[1,2,3,4,5,6,7,8].map(n => (
+                <option value={n}>{n} {n === 1 ? 'guest' : 'guests'}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label for="reservation_date" class="label">Date</label>
+            <input required id="reservation_date" name="reservation_date" type="date" class="input" min={minDate} max={maxDate} />
+          </div>
+          <div>
+            <label for="reservation_time" class="label">Time</label>
+            <select required id="reservation_time" name="reservation_time" class="select">
+              <option value="">Select a time</option>
+              {timeSlots.map(t => <option value={t}>{t}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="special_requests" class="label">Anything we should know?</label>
+          <textarea id="special_requests" name="special_requests" class="textarea" placeholder="Dietary needs, birthdays, a specific table..."></textarea>
+        </div>
+
+        <div class="flex items-center gap-6 pt-4">
+          <button type="submit" id="submit-btn" class="btn-primary">Request table</button>
+          <p class="text-xs text-[color:var(--color-charcoal-soft)]">By booking you agree to our reservation policy.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const form = document.getElementById('reservation-form') as HTMLFormElement | null;
+  const successBox = document.getElementById('reservation-success');
+  const errorBox = document.getElementById('reservation-error');
+  const errorMsg = document.getElementById('reservation-error-msg');
+  const btn = document.getElementById('submit-btn') as HTMLButtonElement | null;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!btn) return;
+    const data = Object.fromEntries(new FormData(form).entries());
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    successBox?.classList.add('hidden');
+    errorBox?.classList.add('hidden');
+
+    try {
+      const res = await fetch('/api/reservations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error || 'Failed to submit');
+      form.reset();
+      successBox?.classList.remove('hidden');
+      successBox?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (err: any) {
+      if (errorMsg) errorMsg.textContent = err?.message || 'Please try again, or call us on +44 20 7946 0027.';
+      errorBox?.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Request table';
+    }
+  });
+</script>

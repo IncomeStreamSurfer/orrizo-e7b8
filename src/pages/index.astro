@@ -1,0 +1,124 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { supabase, formatPrice, type MenuItem } from '../lib/supabase';
+
+const { data: featured } = await supabase
+  .from('orrizo_menu_items')
+  .select('*')
+  .eq('is_available', true)
+  .in('category', ['starters', 'mains'])
+  .order('sort_order')
+  .limit(4);
+
+const featuredItems = (featured || []) as MenuItem[];
+---
+<Layout
+  title="Orrizo — Modern Italian in Shoreditch"
+  description="A small restaurant on Rivington Street serving handmade pasta, dry-aged meats, and natural wines. Reservations open now."
+>
+  <!-- HERO -->
+  <section class="relative overflow-hidden">
+    <div class="mx-auto max-w-7xl px-6 md:px-10 pt-16 md:pt-28 pb-20 md:pb-32 grid md:grid-cols-12 gap-10 items-end">
+      <div class="md:col-span-7">
+        <p class="eyebrow">Est. Shoreditch · MMXXIV</p>
+        <h1 class="mt-6 font-display text-[3rem] md:text-[6rem] leading-[0.95] tracking-[-0.03em]">
+          A room that <em class="text-[color:var(--color-terracotta)] font-normal">leans warm.</em>
+        </h1>
+        <p class="mt-8 max-w-xl text-lg md:text-xl leading-relaxed text-[color:var(--color-charcoal-soft)]">
+          Orrizo is a small Italian restaurant on Rivington Street. Handmade pasta, live-fire meats from our hearth, and a list of growers rather than labels. Come hungry, stay late.
+        </p>
+        <div class="mt-12 flex flex-wrap gap-4">
+          <a href="/reservations" class="btn-primary">Reserve a table</a>
+          <a href="/menu" class="btn-ghost">Read the menu</a>
+        </div>
+      </div>
+      <div class="md:col-span-5 relative">
+        <div class="aspect-[4/5] overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?q=80&w=1400&auto=format&fit=crop"
+            alt="Pasta being hand-rolled on a marble counter at Orrizo"
+            class="w-full h-full object-cover"
+            loading="eager"
+          />
+        </div>
+        <div class="absolute -bottom-6 -left-6 bg-[color:var(--color-cream)] p-4 border border-[color:var(--color-charcoal-soft)]/15 max-w-[200px] hidden md:block">
+          <p class="eyebrow mb-2">Tonight</p>
+          <p class="text-sm">Tagliatelle al ragu · a glass of Sangiovese · finish with tiramisu</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule mx-auto max-w-7xl"></div>
+
+  <!-- STORY STRIP -->
+  <section class="mx-auto max-w-7xl px-6 md:px-10 py-20 md:py-28 grid md:grid-cols-12 gap-12">
+    <div class="md:col-span-4">
+      <p class="eyebrow">The room</p>
+      <h2 class="mt-4 font-display text-4xl md:text-5xl leading-tight">Small plates, long hours, nothing rushed.</h2>
+    </div>
+    <div class="md:col-span-7 md:col-start-6 text-lg leading-relaxed text-[color:var(--color-charcoal-soft)]">
+      <p class="drop-cap">Orrizo opened in spring 2024 with one ambition — to serve the Italy we grew up in. The long lunches, the quiet carafes, the dishes that taste like someone's grandmother made them because, often, she did.</p>
+      <p class="mt-6">Our pasta is rolled every morning at the marble counter you see as you walk in. Our meats are dry-aged in-house. Our wine list skips the labels that shout and keeps the growers that don't.</p>
+      <p class="mt-8"><a href="/about" class="link-underline text-[color:var(--color-terracotta)]">More about us →</a></p>
+    </div>
+  </section>
+
+  <!-- FEATURED DISHES -->
+  <section class="bg-[color:var(--color-paper)] py-20 md:py-28">
+    <div class="mx-auto max-w-7xl px-6 md:px-10">
+      <div class="flex items-end justify-between mb-16">
+        <div>
+          <p class="eyebrow">From the kitchen</p>
+          <h2 class="mt-4 font-display text-4xl md:text-5xl">This week's table.</h2>
+        </div>
+        <a href="/menu" class="hidden md:inline-flex link-underline text-sm tracking-[0.2em] uppercase">Full menu →</a>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-10">
+        {featuredItems.map((item, i) => (
+          <article class="group">
+            <div class="aspect-square overflow-hidden bg-[color:var(--color-cream)] mb-5">
+              <img
+                src={item.image_url || [
+                  'https://images.unsplash.com/photo-1572441713132-51c75654db73?q=80&w=800&auto=format&fit=crop',
+                  'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?q=80&w=800&auto=format&fit=crop',
+                  'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=800&auto=format&fit=crop',
+                  'https://images.unsplash.com/photo-1481931098730-318b6f776db0?q=80&w=800&auto=format&fit=crop',
+                ][i % 4]}
+                alt={item.name}
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                loading="lazy"
+              />
+            </div>
+            <p class="eyebrow text-[0.65rem]">{item.category}</p>
+            <h3 class="mt-2 font-display text-2xl leading-tight">{item.name}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[color:var(--color-charcoal-soft)] line-clamp-2">{item.description}</p>
+            <p class="mt-3 text-sm text-[color:var(--color-terracotta)]">{formatPrice(item.price_pence, item.currency)}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVATION CTA -->
+  <section class="mx-auto max-w-7xl px-6 md:px-10 py-24 md:py-32 grid md:grid-cols-12 gap-10 items-center">
+    <div class="md:col-span-5">
+      <div class="aspect-[3/4] overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1200&auto=format&fit=crop"
+          alt="Candlelit dining room at Orrizo"
+          class="w-full h-full object-cover"
+          loading="lazy"
+        />
+      </div>
+    </div>
+    <div class="md:col-span-6 md:col-start-7">
+      <p class="eyebrow">Reservations</p>
+      <h2 class="mt-4 font-display text-5xl md:text-6xl leading-[1]">Tonight, or<br/>Thursday<br/>at <em class="text-[color:var(--color-terracotta)]">eight</em>.</h2>
+      <p class="mt-8 text-lg leading-relaxed text-[color:var(--color-charcoal-soft)] max-w-md">
+        We take 14 tables. Most evenings fill by Wednesday. If you're planning something special, tell us in the notes — we'll make it so.
+      </p>
+      <a href="/reservations" class="btn-primary mt-10">Book your table</a>
+    </div>
+  </section>
+</Layout>
