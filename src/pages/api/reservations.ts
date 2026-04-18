@@ -47,7 +47,8 @@ export const POST: APIRoute = async ({ request }) => {
   today.setUTCHours(0, 0, 0, 0);
   if (resDate < today) return fail('Please pick a future date.');
 
-  const { data, error } = await supabase
+  // No .select() — we don't need to read back, and RLS has no SELECT policy.
+  const { error } = await supabase
     .from('orrizo_reservations')
     .insert({
       guest_name,
@@ -57,9 +58,7 @@ export const POST: APIRoute = async ({ request }) => {
       reservation_time,
       party_size,
       special_requests,
-    })
-    .select()
-    .single();
+    });
 
   if (error) {
     console.error('Supabase insert error:', error);
@@ -97,5 +96,5 @@ export const POST: APIRoute = async ({ request }) => {
   if (!guestResult.ok) console.error('Guest email failed:', guestResult.error);
   if (!restaurantResult.ok) console.error('Restaurant email failed:', restaurantResult.error);
 
-  return ok({ id: data?.id });
+  return ok({});
 };
