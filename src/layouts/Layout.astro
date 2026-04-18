@@ -1,0 +1,120 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+}
+
+const {
+  title = 'Orrizo — Modern Italian · Shoreditch',
+  description = 'Orrizo is a modern Italian restaurant in Shoreditch, London. Handmade pasta, dry-aged meats, a considered wine list, and a room that leans warm.',
+  canonical,
+  ogImage = 'https://images.unsplash.com/photo-1498579150354-977475b7ea0b?q=80&w=1600&auto=format&fit=crop',
+} = Astro.props;
+
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://orrizo.vercel.app';
+const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: 'Orrizo',
+  url: siteUrl,
+  telephone: '+44 20 7946 0027',
+  servesCuisine: ['Italian', 'Modern Italian'],
+  priceRange: '££££',
+  acceptsReservations: true,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '42 Rivington Street',
+    addressLocality: 'Shoreditch',
+    addressRegion: 'London',
+    postalCode: 'EC2A 3QP',
+    addressCountry: 'GB',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: 51.5267, longitude: -0.0790 },
+  image: ogImage,
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday','Wednesday','Thursday'], opens: '17:30', closes: '22:30' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Friday','Saturday'], opens: '12:00', closes: '23:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '12:00', closes: '21:00' },
+  ],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="grain">
+    <header class="border-b border-[color:var(--color-charcoal-soft)]/15">
+      <nav class="mx-auto max-w-7xl px-6 md:px-10 py-6 flex items-center justify-between">
+        <a href="/" class="font-display text-2xl tracking-tight">Orrizo<span class="text-[color:var(--color-terracotta)]">.</span></a>
+        <div class="hidden md:flex items-center gap-10 text-[0.78rem] tracking-[0.22em] uppercase">
+          <a href="/menu" class="link-underline">Menu</a>
+          <a href="/reservations" class="link-underline">Reservations</a>
+          <a href="/about" class="link-underline">Our story</a>
+          <a href="/contact" class="link-underline">Find us</a>
+        </div>
+        <a href="/reservations" class="btn-primary hidden md:inline-flex">Book a table</a>
+        <a href="/reservations" class="md:hidden text-[0.78rem] tracking-[0.22em] uppercase link-underline">Book</a>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="mt-32 border-t border-[color:var(--color-charcoal-soft)]/15">
+      <div class="mx-auto max-w-7xl px-6 md:px-10 py-16 grid md:grid-cols-4 gap-12">
+        <div class="md:col-span-2">
+          <p class="font-display text-3xl">Orrizo<span class="text-[color:var(--color-terracotta)]">.</span></p>
+          <p class="mt-4 max-w-sm text-[color:var(--color-charcoal-soft)] leading-relaxed">Modern Italian in Shoreditch. Long lunches, quiet carafes, dishes that taste like someone's grandmother made them.</p>
+        </div>
+        <div>
+          <p class="eyebrow mb-4">Visit</p>
+          <address class="not-italic leading-relaxed text-[color:var(--color-charcoal-soft)]">
+            42 Rivington Street<br/>Shoreditch<br/>London EC2A 3QP
+          </address>
+        </div>
+        <div>
+          <p class="eyebrow mb-4">Hours</p>
+          <p class="leading-relaxed text-[color:var(--color-charcoal-soft)]">
+            Tue–Thu · 17:30–22:30<br/>
+            Fri–Sat · 12:00–23:00<br/>
+            Sun · 12:00–21:00<br/>
+            Mon · closed
+          </p>
+        </div>
+      </div>
+      <div class="border-t border-[color:var(--color-charcoal-soft)]/15">
+        <div class="mx-auto max-w-7xl px-6 md:px-10 py-6 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-[color:var(--color-charcoal-soft)]">
+          <p>© {new Date().getFullYear()} Orrizo Ristorante. All rights reserved.</p>
+          <p>Designed with care in London · <a href="/contact" class="link-underline">Contact</a></p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
